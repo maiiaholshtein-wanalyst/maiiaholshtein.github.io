@@ -27,6 +27,8 @@
   <div id="app"></div>
 
   <script>
+    window.dataLayer = window.dataLayer || [];
+
     var views = {
       home:    { title: 'SPA Demo - Home',    html: '<h1>Home</h1><p>Welcome to the SPA demo.</p>' },
       pricing: { title: 'SPA Demo - Pricing', html: '<h1>Pricing</h1><p>Plans and prices.</p>' },
@@ -37,17 +39,28 @@
       return new URLSearchParams(location.search).get('view') || 'home';
     }
 
-    // Updates the content and the title (title first, so GTM reads the right title)
+    // Updates the content and the title (title first, so the pushed data is correct)
     function render(view) {
       var v = views[view] || views.home;
       document.title = v.title;
       document.getElementById('app').innerHTML = v.html;
     }
 
+    // Called AFTER the view is rendered and the URL is updated
+    function trackVirtualPageView(source) {
+      window.dataLayer.push({
+        event: 'virtual_page_view',
+        page_location: location.href,
+        page_title: document.title,
+        navigation_source: source   // 'click' or 'popstate'
+      });
+    }
+
     function navigate(view) {
       if (!views[view]) view = 'home';
       render(view);
       history.pushState({ view: view }, '', '?view=' + view);
+      trackVirtualPageView('click');
     }
 
     document.addEventListener('click', function (e) {
@@ -57,10 +70,13 @@
       navigate(a.getAttribute('data-view'));
     });
 
+    // Browser Back/Forward: the URL has already changed, so render and then track
     window.addEventListener('popstate', function (e) {
       render((e.state && e.state.view) || currentView());
+      trackVirtualPageView('popstate');
     });
 
+    // Initial load: render only. The GA4 configuration tag sends the first page_view.
     render(currentView());
   </script>
 </body>
