@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SPA Demo - Home</title>
+
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-PNP3TTWJ');</script>
+  <!-- End Google Tag Manager -->
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PNP3TTWJ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav>
+    <a href="?view=home" data-view="home">Home</a> |
+    <a href="?view=pricing" data-view="pricing">Pricing</a> |
+    <a href="?view=contact" data-view="contact">Contact</a>
+  </nav>
+  <hr>
+  <div id="app"></div>
+
+  <script>
+    var views = {
+      home:    { title: 'SPA Demo - Home',    html: '<h1>Home</h1><p>Welcome to the SPA demo.</p>' },
+      pricing: { title: 'SPA Demo - Pricing', html: '<h1>Pricing</h1><p>Plans and prices.</p>' },
+      contact: { title: 'SPA Demo - Contact', html: '<h1>Contact</h1><p>Get in touch.</p>' }
+    };
+
+    function currentView() {
+      return new URLSearchParams(location.search).get('view') || 'home';
+    }
+
+    // Updates the content and the title (title first, so GTM reads the right title)
+    function render(view) {
+      var v = views[view] || views.home;
+      document.title = v.title;
+      document.getElementById('app').innerHTML = v.html;
+    }
+
+    function navigate(view) {
+      if (!views[view]) view = 'home';
+      render(view);
+      history.pushState({ view: view }, '', '?view=' + view);
+    }
+
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-view]');
+      if (!a) return;
+      e.preventDefault();
+      navigate(a.getAttribute('data-view'));
+    });
+
+    window.addEventListener('popstate', function (e) {
+      render((e.state && e.state.view) || currentView());
+    });
+
+    render(currentView());
+  </script>
+</body>
+</html>
