@@ -46,15 +46,18 @@
       document.getElementById('app').innerHTML = v.html;
     }
 
-    // Called AFTER the view is rendered and the URL is updated
-    function trackVirtualPageView(source) {
-      window.dataLayer.push({
-        event: 'virtual_page_view',
-        page_location: location.href,
-        page_title: document.title,
-        navigation_source: source   // 'click' or 'popstate'
-      });
-    }
+var lastUrl = location.href;   // the page the visitor was on before
+
+function trackVirtualPageView(source) {
+  window.dataLayer.push({
+    event: 'virtual_page_view',
+    page_location: location.href,
+    page_referrer: lastUrl,
+    page_title: document.title,
+    navigation_source: source
+  });
+  lastUrl = location.href;
+}
 
     function navigate(view) {
       if (!views[view]) view = 'home';
