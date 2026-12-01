@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Consent Demo</title>
+
+  <!-- 1) Default consent state: BEFORE GTM loads -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+
+    // Restore a previous choice, if the visitor already made one
+    try {
+      if (localStorage.getItem('consent_choice') === 'granted') {
+        gtag('consent', 'update', {
+          ad_storage: 'granted',
+          ad_user_data: 'granted',
+          ad_personalization: 'granted',
+          analytics_storage: 'granted'
+        });
+      }
+    } catch (e) {}
+  </script>
+
+  <!-- 2) Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-PNP3TTWJ');</script>
+</head>
+<body>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PNP3TTWJ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <h1>Consent Demo</h1>
+  <p>This page sets analytics consent to "denied" by default.</p>
+  <p><a href="#" id="reset-consent">Reset my choice (for testing)</a></p>
+
+  <div id="consent-banner" style="position:fixed;bottom:0;left:0;right:0;background:#222;color:#fff;padding:16px;display:none">
+    We use analytics cookies to improve this site.
+    <button id="accept">Accept</button>
+    <button id="reject">Reject</button>
+  </div>
+
+  <script>
+    var banner = document.getElementById('consent-banner');
+    var choice = null;
+    try { choice = localStorage.getItem('consent_choice'); } catch (e) {}
+    if (!choice) banner.style.display = 'block';
+
+    function save(value) {
+      try { localStorage.setItem('consent_choice', value); } catch (e) {}
+      banner.style.display = 'none';
+    }
+
+    document.getElementById('accept').addEventListener('click', function () {
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
+        analytics_storage: 'granted'
+      });
+      dataLayer.push({ event: 'consent_choice', consent_choice: 'granted' });
+      save('granted');
+    });
+
+    document.getElementById('reject').addEventListener('click', function () {
+      dataLayer.push({ event: 'consent_choice', consent_choice: 'denied' });
+      save('denied');
+    });
+
+    document.getElementById('reset-consent').addEventListener('click', function (e) {
+      e.preventDefault();
+      try { localStorage.removeItem('consent_choice'); } catch (e2) {}
+      location.reload();
+    });
+  </script>
+</body>
+</html>
