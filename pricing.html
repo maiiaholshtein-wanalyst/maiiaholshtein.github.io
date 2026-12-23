@@ -107,7 +107,7 @@
                                             Monthly status reports
                                         </li>
                                     </ul>
-                                    <div class="d-grid"><a class="btn btn-outline-primary" href="#!">Choose plan</a></div>
+                                    <div class="d-grid"><a class="btn btn-primary" href="#!" data-plan-id="pro" data-plan-name="Pro" data-plan-price="9">Choose plan</a></div>
                                 </div>
                             </div>
                         </div>
@@ -205,7 +205,7 @@
                                             Monthly status reports
                                         </li>
                                     </ul>
-                                    <div class="d-grid"><a class="btn btn-outline-primary" href="#!">Choose plan</a></div>
+                                    <div class="d-grid"><a class="btn btn-outline-primary" href="#!" data-plan-id="enterprise" data-plan-name="Enterprise" data-plan-price="49">Choose plan</a></div>
                                 </div>
                             </div>
                         </div>
@@ -232,5 +232,29 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
         <!-- Core theme JS-->
         <script src="js/scripts.js"></script>
+                <!-- Analytics: push add_to_cart when a plan is chosen -->
+        <script>
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-plan-name]');
+          if (!btn) return;
+          var price = Number(btn.dataset.planPrice);
+          window.dataLayer = window.dataLayer || [];
+          dataLayer.push({ ecommerce: null });
+          dataLayer.push({
+            event: 'add_to_cart',
+            ecommerce: {
+              currency: 'USD',
+              value: price,
+              items: [{
+                item_id: 'plan_' + btn.dataset.planId,
+                item_name: btn.dataset.planName,
+                item_category: 'Plans',
+                price: price,
+                quantity: 1
+              }]
+            }
+          });
+        });
+        </script>
     </body>
 </html>
